@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>상품 편집기 · inin__home</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#f6f4f1;color:#1f1d1a}
+  .wrap{max-width:760px;margin:0 auto;padding:24px 16px 120px}
+  h1{font-size:20px} .hint{color:#77716a;font-size:13px;margin:6px 0 18px;line-height:1.6}
+  fieldset{border:1px solid #e3ddd4;background:#fff;border-radius:12px;padding:14px;margin-bottom:16px}
+  legend{font-weight:700;font-size:14px;padding:0 6px}
+  label{display:block;font-size:12px;color:#77716a;margin:8px 0 4px}
+  input{width:100%;padding:10px;border:1px solid #ddd6cc;border-radius:8px;font-size:15px}
+  .row{display:grid;grid-template-columns:70px 1fr;gap:8px}
+  .card{background:#fff;border:1px solid #e3ddd4;border-radius:12px;padding:12px;margin-bottom:10px}
+  .card .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  .card .top b{font-size:14px}
+  .bad{border-color:#e52528 !important}
+  button{font:inherit;font-size:14px;padding:9px 14px;border-radius:8px;border:1px solid #ddd6cc;background:#fff;cursor:pointer}
+  button.dark{background:#1f1d1a;color:#fff;border-color:#1f1d1a}
+  button.del{color:#c62828;border-color:#f1c6c6;padding:5px 10px;font-size:13px}
+  .bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3ddd4;padding:12px 16px;
+       display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .status{font-size:12px;color:#77716a;text-align:center;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>상품 편집기</h1>
+  <p class="hint">
+    ① 아래에서 상품을 추가·수정·삭제하세요 (작업 내용은 이 브라우저에 자동 임시저장돼요).<br>
+    ② 다 끝나면 <b>data.js 다운로드</b>를 누르고, 받은 파일로 홈페이지의 <b>data.js</b>를 바꿔 올리면 반영됩니다.
+  </p>
+
+  <fieldset>
+    <legend>프로필</legend>
+    <div class="row" style="grid-template-columns:1fr 1fr">
+      <div><label>인스타 아이디</label><input data-site="instagram"></div>
+      <div><label>협업 메일</label><input data-site="email"></div>
+    </div>
+    <label>소개 한 줄</label><input data-site="bio">
+    <label>프로필 사진 파일명 / 주소</label><input data-site="profileImage">
+  </fieldset>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px">
+    <b>상품 목록 <span id="cnt"></span></b>
+    <button class="dark" id="add">+ 새 상품 추가</button>
+  </div>
+  <div id="items"></div>
+</div>
+
+<div class="bar">
+  <button class="dark" id="download">data.js 다운로드</button>
+  <button id="copy">코드 복사</button>
+  <button id="reset">임시저장 지우고 원래대로</button>
+  <div class="status" id="status" style="width:100%"></div>
+</div>
+
+<script src="data.js"></script>
+<script>
+  const KEY = "inin_home_editor_draft";
+  let state;
+  try { state = JSON.parse(localStorage.getItem(KEY)); } catch(e) {}
+  if (!state) state = { site: { ...(window.SITE||{}) }, products: (window.PRODUCTS||[]).map(p=>({...p})) };
+
+  const $ = id => document.getElementById(id);
+  const save = () => { localStorage.setItem(KEY, JSON.stringify(state)); $("status").textContent = "임시저장됨 · " + new Date().toLocaleTimeString(); };
+
+  document.querySelectorAll("[data-site]").forEach(inp => {
+    inp.value = state.site[inp.dataset.site] || "";
+    inp.oninput = () => { state.site[inp.dataset.site] = inp.value; save(); };
+  });
+
+  function render(){
+    const list = state.products.slice().sort((a,b)=>Number(b.no)-Number(a.no));
+    $("cnt").textContent = "(" + list.length + "개)";
+    const nums = list.map(p=>String(p.no));
+    $("items").innerHTML = "";
+    list.forEach(p => {
+      const dup = nums.filter(n=>n===String(p.no)).length > 1;
+      const d = document.createElement("div"); d.className = "card";
+      d.innerHTML = `
+        <div class="top"><b>${dup ? "⚠️ 번호 중복" : ""}</b><button class="del">삭제</button></div>
+        <div class="row">
+          <div><label>번호</label><input data-k="no" inputmode="numeric" class="${dup?'bad':''}"></div>
+          <div><label>상품명</label><input data-k="name"></div>
+        </div>
+        <label>쿠팡 파트너스 링크</label><input data-k="link" placeholder="https://link.coupang.com/a/..." class="${p.link && !/^https?:\/\//.test(p.link)?'bad':''}">
+        <div class="row" style="grid-template-columns:1fr 1fr">
+          <div><label>메모 (선택)</label><input data-k="memo" placeholder="예) 거실 영상"></div>
+          <div><label>이미지 주소 (선택)</label><input data-k="image"></div>
+        </div>`;
+      d.querySelectorAll("[data-k]").forEach(inp => {
+        inp.value = p[inp.dataset.k] ?? "";
+        inp.oninput = () => { p[inp.dataset.k] = inp.dataset.k==="no" ? inp.value.replace(/\D/g,"") : inp.value; save(); };
+        if (inp.dataset.k==="no") inp.onchange = render; // 번호 바꾸면 정렬 다시
+      });
+      d.querySelector(".del").onclick = () => {
+        if (!confirm(`${p.no}번 "${p.name||'이름 없음'}" 을(를) 삭제할까요?`)) return;
+        state.products.splice(state.products.indexOf(p),1); save(); render();
+      };
+      $("items").appendChild(d);
+    });
+  }
+
+  $("add").onclick = () => {
+    const next = state.products.reduce((m,p)=>Math.max(m, Number(p.no)||0), 0) + 1;
+    state.products.push({ no: next, name: "", link: "", image: "", memo: "" });
+    save(); render();
+    $("items").querySelector("[data-k=name]").focus();
+  };
+
+  function buildJs(){
+    const s = state.site;
+    const prods = state.products
+      .filter(p => p.name || p.link)
+      .sort((a,b)=>Number(a.no)-Number(b.no))
+      .map(p => "  " + JSON.stringify({ no: Number(p.no), name: p.name||"", link: (p.link||"").trim(), image: (p.image||"").trim(), memo: p.memo||"" }));
+    return `// 상품 목록 — editor.html 에서 만든 파일입니다 (${new Date().toLocaleString()})
+window.SITE = ${JSON.stringify({ instagram:s.instagram, name:s.name, bio:s.bio, email:s.email, profileImage:s.profileImage }, null, 2)};
+
+window.PRODUCTS = [
+${prods.join(",\n")}
+];
+`;
+  }
+
+  $("download").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([buildJs()], { type: "text/javascript" }));
+    a.download = "data.js"; a.click();
+    $("status").textContent = "data.js 를 받았어요. 홈페이지의 data.js 를 이 파일로 바꿔 올려주세요.";
+  };
+  $("copy").onclick = () => navigator.clipboard.writeText(buildJs()).then(()=> $("status").textContent = "코드를 복사했어요. data.js 내용을 통째로 바꿔 붙여넣으세요.");
+  $("reset").onclick = () => { if (confirm("임시저장한 내용을 지우고 지금 올라가 있는 data.js 기준으로 되돌릴까요?")) { localStorage.removeItem(KEY); location.reload(); } };
+
+  render();
+</script>
+</body>
+</html>
