@@ -88,14 +88,22 @@
           <div><label>번호</label><input data-k="no" inputmode="numeric" class="${dup?'bad':''}"></div>
           <div><label>상품명</label><input data-k="name"></div>
         </div>
-        <label>쿠팡 파트너스 링크</label><input data-k="link" placeholder="https://link.coupang.com/a/..." class="${p.link && !/^https?:\/\//.test(p.link)?'bad':''}">
+        <label>쿠팡 파트너스 링크</label><input data-k="link" placeholder="링크 또는 쿠팡 블로그용 태그 HTML 붙여넣기" class="${p.link && !/^https?:\/\//.test(p.link)?'bad':''}">
         <div class="row" style="grid-template-columns:1fr 1fr">
           <div><label>메모 (선택)</label><input data-k="memo" placeholder="예) 거실 영상"></div>
           <div><label>이미지 주소 (선택)</label><input data-k="image"></div>
         </div>`;
       d.querySelectorAll("[data-k]").forEach(inp => {
         inp.value = p[inp.dataset.k] ?? "";
-        inp.oninput = () => { p[inp.dataset.k] = inp.dataset.k==="no" ? inp.value.replace(/\D/g,"") : inp.value; save(); };
+        inp.oninput = () => {
+          if (inp.dataset.k==="link" && /<a\s|<img\s/i.test(inp.value)) { // 쿠팡 "블로그용 태그" HTML 붙여넣기
+            const href = (inp.value.match(/href="([^"]+)"/)||[])[1];
+            const src  = (inp.value.match(/src="([^"]+)"/)||[])[1];
+            const alt  = (inp.value.match(/alt="([^"]+)"/)||[])[1];
+            if (href) p.link = href; if (src) p.image = src; if (alt && !p.name) p.name = alt.replace(/,\s*\d+개$/,"");
+            save(); render(); return;
+          }
+          p[inp.dataset.k] = inp.dataset.k==="no" ? inp.value.replace(/\D/g,"") : inp.value; save(); };
         if (inp.dataset.k==="no") inp.onchange = render; // 번호 바꾸면 정렬 다시
       });
       d.querySelector(".del").onclick = () => {

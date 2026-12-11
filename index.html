@@ -54,6 +54,7 @@
   .thumb{position:relative;flex:0 0 64px;width:64px;height:64px;border-radius:10px;background:#f3eee7;overflow:hidden;
          display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#b5aa9b}
   .thumb img{width:100%;height:100%;object-fit:cover}
+  .thumb img.banner{object-position:50% 24%;transform:scale(1.15)}
   .no{position:absolute;left:4px;top:4px;background:var(--ink);color:#fff;font-size:11px;font-weight:700;
       padding:2px 6px;border-radius:6px}
   .info{flex:1;min-width:0}
@@ -140,7 +141,7 @@
     if (!items.length){ $("list").innerHTML = '<p class="empty">찾는 번호가 없어요 🥲</p>'; return; }
     $("list").innerHTML = items.map(p => `
       <a class="item ${isNum && String(p.no)===q ? "hit":""}" href="${esc(p.link)}" target="_blank" rel="noopener sponsored">
-        <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy"><span class="no">${esc(p.no)}</span>` : esc(p.no)}</div>
+        <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" class="${/affiliate\/banner/.test(p.image)?"banner":""}" onerror="this.remove()"><span class="no">${esc(p.no)}</span>` : esc(p.no)}</div>
         <div class="info">
           <div class="name">${esc(p.name)}</div>
           ${p.memo ? `<div class="memo">${esc(p.memo)}</div>` : ""}

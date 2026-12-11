@@ -18,5 +18,5 @@ window.SITE = {
 };
 
 window.PRODUCTS = [
-  { no: 1, name: "페르디가오 닭정육 닭다리살 2kg", link: "https://link.coupang.com/a/joCReWPe9Y", image: "", memo: "" }
+  { no: 1, name: "페르디가오 닭정육 닭다리살 2kg", link: "https://link.coupang.com/a/joCReWPe9Y", image: "https://img1c.coupangcdn.com/image/affiliate/banner/56d036ca124d1e1eef9356ffd0fde0ed@2x.jpg", memo: "" }
 ];
