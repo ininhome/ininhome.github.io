@@ -148,7 +148,7 @@ function start(){
     $("count").textContent = "총 " + P.length + "개";
     if (!items.length){ $("list").innerHTML = '<p class="empty">찾는 번호가 없어요 🥲</p>'; return; }
     $("list").innerHTML = items.map(p => `
-      <a class="item ${isNum && String(p.no)===q ? "hit":""}" href="${esc(p.link)}" target="_blank" rel="noopener sponsored">
+      <a class="item ${isNum && String(p.no)===q ? "hit":""}" href="${esc(p.link)}" target="_blank" rel="noopener sponsored" data-no="${esc(p.no)}" data-name="${esc(p.name)}">
         <div class="thumb">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" class="${/affiliate\/banner/.test(p.image)?"banner":""}" onerror="this.remove()"><span class="no">${esc(p.no)}</span>` : esc(p.no)}</div>
         <div class="info">
           <div class="name">${esc(p.name)}</div>
@@ -171,6 +171,24 @@ function start(){
   $("allBtn").onclick = () => { history.replaceState(null,"",location.pathname); fromHash(); };
   window.addEventListener("hashchange", fromHash);
   fromHash();
+
+  // ---- 방문/클릭 통계 (GoatCounter, 쿠키 없음) ----
+  if (S.goatcounter) {
+    const from = location.hash ? "DM링크 #" + decodeURIComponent(location.hash.slice(1)) : "프로필 링크";
+    window.goatcounter = { no_onload: true };
+    const gc = document.createElement("script");
+    gc.async = true; gc.src = "https://gc.zgo.at/count.js";
+    gc.dataset.goatcounter = "https://" + S.goatcounter + ".goatcounter.com/count";
+    gc.onload = () => {
+      window.goatcounter.count({ path: "/", title: "홈페이지 방문" });
+      window.goatcounter.count({ path: "유입: " + from, title: from, event: true });
+    };
+    document.head.appendChild(gc);
+    $("list").addEventListener("click", e => {
+      const a = e.target.closest("a.item"); if (!a || !window.goatcounter || !window.goatcounter.count) return;
+      window.goatcounter.count({ path: "상품 " + a.dataset.no + "번 클릭", title: a.dataset.name, event: true });
+    });
+  }
 }
 </script>
 </body>

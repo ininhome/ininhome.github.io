@@ -128,7 +128,7 @@
       .sort((a,b)=>Number(a.no)-Number(b.no))
       .map(p => "  " + JSON.stringify({ no: Number(p.no), name: p.name||"", link: (p.link||"").trim(), image: (p.image||"").trim(), memo: p.memo||"" }));
     return `// 상품 목록 — editor.html 에서 만든 파일입니다 (${new Date().toLocaleString()})
-window.SITE = ${JSON.stringify({ instagram:s.instagram, name:s.name, bio:s.bio, email:s.email, profileImage:s.profileImage }, null, 2)};
+window.SITE = ${JSON.stringify({ instagram:s.instagram, name:s.name, bio:s.bio, email:s.email, profileImage:s.profileImage, goatcounter:s.goatcounter||"" }, null, 2)};
 
 window.PRODUCTS = [
 ${prods.join(",\n")}

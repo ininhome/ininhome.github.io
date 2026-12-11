@@ -14,7 +14,8 @@ window.SITE = {
   name: "inin home",
   bio: "영상 속 제품, 번호로 찾아보세요 🏠",
   email: "richinme@naver.com",
-  profileImage: "profile.jpg"
+  profileImage: "profile.jpg",
+  goatcounter: ""   // 방문 통계(GoatCounter) 코드. 예: "ininhome"
 };
 
 window.PRODUCTS = [
