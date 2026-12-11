@@ -18,7 +18,5 @@ window.SITE = {
 };
 
 window.PRODUCTS = [
-  { no: 1, name: "예시) 무드등 스탠드", link: "https://link.coupang.com/a/example1", image: "", memo: "거실 꾸미기 영상" },
-  { no: 2, name: "예시) 패브릭 수납 바구니", link: "https://link.coupang.com/a/example2", image: "", memo: "수납 정리 영상" },
-  { no: 3, name: "예시) 원목 사이드 테이블", link: "https://link.coupang.com/a/example3", image: "", memo: "침실 영상" }
+  { no: 1, name: "페르디가오 닭정육 닭다리살 2kg", link: "https://link.coupang.com/a/joCReWPe9Y", image: "", memo: "" }
 ];
